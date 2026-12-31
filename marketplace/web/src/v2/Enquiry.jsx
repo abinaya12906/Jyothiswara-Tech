@@ -7,14 +7,15 @@ export default function Enquiry({ products, product = '', message = '', whatsapp
   async function send(e) {
     e.preventDefault()
     const via = e.nativeEvent.submitter.value
-    const data = Object.fromEntries(new FormData(e.target))
+    const fields = Object.fromEntries(new FormData(e.target))
+    const data = { ...fields, consent: fields.consent === 'on' }
     const tab = via === 'WhatsApp' ? window.open('', '_blank') : null
     setStatus('Sending...')
     const res = await fetch('/api/v1/public/enquiries', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
     }).catch(() => null)
     if (!res?.ok) { tab?.close(); return setStatus('Could not send. Please try again.') }
-    const text = encodeURIComponent(Object.entries(data).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n'))
+    const text = encodeURIComponent(Object.entries(fields).filter(([k, v]) => v && k !== 'consent').map(([k, v]) => `${k}: ${v}`).join('\n'))
     if (tab) tab.location = `https://wa.me/${whatsapp}?text=${text}`
     else location.href = `mailto:${email}?subject=Software enquiry&body=${text}`
     setStatus('')
@@ -39,6 +40,9 @@ export default function Enquiry({ products, product = '', message = '', whatsapp
         <option>Monthly Plan</option><option>Annual Plan</option><option>One-Time License</option>
       </select>
       <textarea name="message" rows="3" placeholder="Requirements / number of users" defaultValue={message} />
+      <label style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, fontSize: 13 }}>
+        <input type="checkbox" name="consent" required /> I agree to be contacted about this enquiry.
+      </label>
       <button className="btn wa" value="WhatsApp">Send on WhatsApp</button>
       <button className="btn" value="Email">Send via Email</button>
       <p role="status">{status}</p>

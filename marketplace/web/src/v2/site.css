@@ -128,3 +128,15 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .v2 .screens .screen { align-items: stretch; justify-content: flex-start; gap: 6px; }
 .v2 .screen .mock { flex: none; }
 .v2 .screen > span { justify-content: flex-start; margin-top: auto; }
+
+/* stop old index.css styles leaking into the new design */
+.v2 .price { font-size: 14px; font-weight: 400; }
+.v2 .price small { font-size: 11px; }
+.v2 .price strong { font-size: 1.5rem; }
+.v2 .price button { font-size: 13px; }
+.v2 .mock .bar { flex-wrap: nowrap; justify-content: flex-start; margin: 0; gap: 4px; }
+/* every card picture the same size */
+.v2 .media .mock { height: 200px; min-height: 0; padding: 0; display: flex; flex-direction: column; }
+.v2 .media .bar { display: none; }
+.v2 .media .mock img { flex: 1; min-height: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: top left; }
+.v2 .media .stats { padding-top: 44px; }

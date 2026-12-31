@@ -5,8 +5,11 @@ import Admin from './Admin.jsx'
 import Enquiries from './Enquiries.jsx'
 import Manage from './Manage.jsx'
 import Login from './Login.jsx'
+import Settings from './Settings.jsx'
+import Dashboard from './Dashboard.jsx'
+import Users from './Users.jsx'
 
-const pages = { '#admin': <Admin />, '#enquiries': <Enquiries />, '#manage': <Manage /> }
+const pages = { '#admin': <Admin />, '#enquiries': <Enquiries />, '#manage': <Manage />, '#settings': <Settings />, '#dashboard': <Dashboard />, '#users': <Users /> }
 
 createRoot(document.getElementById('root')).render(
   pages[location.hash] ? <Login>{pages[location.hash]}</Login> : <App />

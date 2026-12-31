@@ -9,7 +9,7 @@ export const money = n => '₹' + Number(n).toLocaleString('en-IN')
 export const plans = { Monthly: ['monthly', '/mo'], Annual: ['yearly', '/yr'], 'One-Time': ['oneTime', ' one-time'] }
 
 export function Mock({ p, i = 0, rows = 2 }) {
-  const shot = screenshots[p.name]?.[i] ?? (i === 0 ? p.imageUrl : '')
+  const shot = p.shots?.[i] || screenshots[p.name]?.[i] || (i === 0 ? p.imageUrl : '')
   return (
     <div className="mock">
       <div className="bar"><u /><u /><u /> {p.name} — {p.screens[i]?.[0]}<em>LIVE UI</em></div>

@@ -21,6 +21,7 @@ export function Details({ p, start, close, zoom, demo, enquire }) {
           {video && <><h4>DEMO VIDEO</h4><iframe className="video" src={'https://www.youtube-nocookie.com/embed/' + video}
             title={p.name + ' demo video'} allow="encrypted-media; fullscreen" allowFullScreen /></>}
           <h4>KEY CAPABILITIES</h4>{p.features.map(f => <div className="feature" key={f}><Check size={16} />{f}</div>)}
+          {p.faqs?.length > 0 && <><h4>FAQ</h4>{p.faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</>}
           <h4>DEPLOYMENT OPTIONS</h4><div className="row">{p.tags.map(t => <i className="tag" key={t}>{t}</i>)}</div>
         </div>
         <div>

@@ -1,0 +1,39 @@
+/* admin panel: same colours as the website */
+body:has(.adm) { margin: 0; background: #f8fafc; text-align: left; }
+#root:has(.adm) { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; text-align: left; }
+.adm { --blue: #4f2ee8; --night: #0b1026; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0f172a; font-size: 14px; }
+.adm *, .adm *::before { box-sizing: border-box; }
+.adm svg { flex: none; }
+.adm header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: var(--night); color: #fff; }
+.adm-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; text-align: left; }
+.adm-brand i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--blue); color: #fff; }
+.adm small { display: block; font-size: 10px; color: #a5b4fc; font-weight: 600; }
+.adm nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.adm nav a { display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 8px 13px; border-radius: 10px; color: #cbd5e1; text-decoration: none; }
+.adm nav a:hover { background: #1e2547; color: #fff; }
+.adm nav a.on { background: var(--blue); color: #fff; }
+.adm-user { display: flex; align-items: center; gap: 12px; }
+.adm-user a { display: inline-flex; color: #cbd5e1; }
+.adm-user button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: transparent; color: #fff; border: 1px solid #334155; border-radius: 10px; cursor: pointer; }
+.adm main { max-width: 1040px; margin: 0 auto; padding: 24px 16px; }
+.adm section { padding: 0; text-align: left; }
+.adm h2 { font-size: 24px; margin: 8px 0 16px; }
+.adm h3 { font-size: 17px; margin: 24px 0 10px; }
+.adm form { display: grid; gap: 12px; max-width: 720px; margin: 0; padding: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; }
+.adm fieldset { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+.adm legend { color: var(--blue); font-weight: 700; }
+.adm label { display: grid; gap: 5px; font-weight: 600; }
+.adm input, .adm select, .adm textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: inherit; }
+.adm section > input, .adm section > select { width: auto; min-width: 200px; }
+.adm main button { font: inherit; padding: 7px 14px; border: 1px solid #cbd5e1; border-radius: 9px; background: #eef2ff; color: #1e1b4b; cursor: pointer; }
+.adm main .button, .adm-login .button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; padding: 11px 20px; background: var(--blue); border: 0; border-radius: 10px; color: #fff; font-weight: 600; cursor: pointer; }
+.adm section > p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding: 10px 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
+.adm section > p > button:first-of-type { margin-left: auto; }
+.adm .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin: 0; }
+.adm article { background: #fff; border: 1px solid #e2e8f0; border-top: 4px solid var(--blue); border-radius: 14px; padding: 18px; margin: 0 0 14px !important; max-width: none !important; }
+.adm .grid article h3 { margin: 0; font-size: 30px; color: var(--blue); }
+.adm article form { border: 0; padding: 0; }
+.adm-login { display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 0, #1d1a5c, #050818 70%); }
+.adm-login section { width: 100%; max-width: 380px; padding: 28px; background: #fff; border-radius: 18px; text-align: center; }
+.adm-login form { border: 0; padding: 0; }
+.adm-login small { color: var(--blue); }

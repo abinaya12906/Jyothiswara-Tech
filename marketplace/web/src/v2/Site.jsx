@@ -3,14 +3,16 @@ import extra, { fallback } from './data.js'
 import { Mock, Screens, Lightbox, Modal, money, plans } from './parts.jsx'
 import { Details, Demo } from './popups.jsx'
 import Enquiry from './Enquiry.jsx'
-import { Layers, Phone, MessageSquare, MessageCircle, Play, Eye, Star, CircleCheck, ArrowRight, Menu, Monitor } from 'lucide-react'
-import { whatsapp, phone, email, office } from './config.js'
+import { Layers, Phone, MessageSquare, MessageCircle, Play, Eye, Star, CircleCheck, ArrowRight, Menu, Monitor, LayoutGrid, IndianRupee } from 'lucide-react'
+import * as config from './config.js'
 import Extras from './Extras.jsx'
-import { logo, about, faqs } from './content.js'
+import * as content from './content.js'
 import './site.css'
 
 export default function Site() {
   const [list, setList] = useState([])
+  const [s, setSettings] = useState({})
+  const [page, setPage] = useState(null)
   const [category, setCategory] = useState('All')
   const [search, setSearch] = useState('')
   const [plan, setPlan] = useState('Annual')
@@ -19,6 +21,29 @@ export default function Site() {
   const [zoom, setZoom] = useState(null)
   const [menu, setMenu] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    fetch('/api/v1/public/settings').then(r => (r.ok ? r.json() : {})).then(setSettings).catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    if (s.seoTitle) document.title = s.seoTitle
+    if (!s.seoDescription) return
+    let meta = document.querySelector('meta[name="description"]')
+    if (!meta) meta = document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'description' }))
+    meta.content = s.seoDescription
+  }, [s])
+
+  const whatsapp = s.whatsapp || config.whatsapp
+  const phone = s.phone || config.phone
+  const email = s.email || config.email
+  const office = s.office || config.office
+  const logo = s.logo || content.logo
+  const about = s.about || content.about
+  const rows = (text, fallback) => text ? text.split('\n').map(l => l.split('|').map(x => x.trim())).filter(r => r[0] && r[1]) : fallback
+  const faqs = rows(s.faqs, content.faqs)
+  const whyUs = rows(s.whyUs, content.whyUs)
+  const testimonials = rows(s.testimonials, content.testimonials)
 
   useEffect(() => {
     fetch('/api/v1/public/products')
@@ -34,6 +59,21 @@ export default function Site() {
     if (p.description) item.about = p.description
     if (p.tagText) item.tags = lines(p.tagText, ',')
     if (p.featureText) item.features = lines(p.featureText, '\n')
+    const rows = text => lines(text, '\n').map(line => line.split('|').map(part => part.trim()))
+    if (p.planText) {
+      item.plans = {}
+      for (const [period, name, price] of rows(p.planText)) {
+        if (plans[period] && name && +price > 0) (item.plans[period] ??= []).push([name, +price])
+      }
+    }
+    if (p.screenText) {
+      const screens = rows(p.screenText).filter(r => r[0] && r[1])
+      if (screens.length) {
+        item.screens = screens.map(([tag, title]) => [tag, title])
+        item.shots = screens.map(r => r[2])
+      }
+    }
+    if (p.faqText) item.faqs = rows(p.faqText).filter(r => r[0] && r[1])
     return item
   })
   const shown = products.filter(p => (category === 'All' || p.category === category) &&
@@ -53,14 +93,14 @@ export default function Site() {
   return (
     <div className="v2">
       <header>{brand}
-        <nav className={menu ? 'open' : ''} onClick={() => setMenu(false)}><a href="#products">Software Market</a><a href="#screens">Screens & Demos</a><a href="#pricing">Pricing</a>{about && <a href="#about">About Us</a>}{faqs.length > 0 && <a href="#faq">FAQ</a>}<a href="#contact">Contact</a></nav>
+        <nav className={menu ? 'open' : ''} onClick={() => setMenu(false)}><a href="#products"><LayoutGrid size={15} />{s.menuProducts || 'Software Market'}</a><a href="#screens"><Monitor size={15} />{s.menuScreens || 'Screens & Demos'}</a><a href="#pricing"><IndianRupee size={15} />{s.menuPricing || 'Pricing'}</a>{about && <a href="#about">About Us</a>}{faqs.length > 0 && <a href="#faq">FAQ</a>}<a href="#contact"><Phone size={15} />{s.menuContact || 'Contact'}</a></nav>
         <div className="row"><a className="call" href={'tel:' + phone.replaceAll(' ', '')}><Phone size={15} />{phone}</a><button className="btn" onClick={() => enquire()}><MessageSquare size={15} />Enquire Now</button>
           <button className="burger" aria-label="Menu" onClick={() => setMenu(!menu)}><Menu size={20} /></button></div>
       </header>
 
       <section id="home" className="hero">
-        <h1>Software for <span>Growing<br />Businesses</span></h1>
-        <p>Explore our software catalog with interactive demos, product screens, transparent INR (₹) rates and instant WhatsApp or Email enquiry.</p>
+        <h1>{s.heroTitle || 'Software for'} <span>{s.heroHighlight || 'Growing Businesses'}</span></h1>
+        <p>{s.heroText || 'Explore our software catalog with interactive demos, product screens, transparent INR (₹) rates and instant WhatsApp or Email enquiry.'}</p>
         <div className="row"><a className="btn" href="#products">Browse Software Market<ArrowRight size={16} /></a><button className="btn night" onClick={() => enquire()}><Monitor size={16} />Request Custom Demo</button></div>
         <div className="row ticks"><span className="ic"><CircleCheck size={15} />Interactive Demos</span><span className="ic"><CircleCheck size={15} />Monthly, Annual & Lifetime Rates</span><span className="ic"><CircleCheck size={15} />GST-Ready</span></div>
         <div className="row">{chips}</div>
@@ -75,7 +115,7 @@ export default function Site() {
         <div className="row">{chips}</div>
         <div className="cards">{shown.map(p => (
           <article key={p.id}>
-            <button className="media" onClick={() => details(p, 1)}><Mock p={p} /><i className="chip">{p.category}</i>{p.badge && <i className="chip second">{p.badge}</i>}<span>{p.screens.length} Screens</span></button>
+            <button className="media" onClick={() => details(p, 1)}><Mock p={p} /><div className="badges"><i className="chip">{p.category}</i>{p.badge && <i className="chip second">{p.badge}</i>}</div><span>{p.screens.length} Screens</span></button>
             <div className="body">
               <button className="title" onClick={() => details(p, 0)}>{p.name}{p.rating && <i className="ic"><Star size={14} />{p.rating}</i>}</button>
               <small>{p.tagline}</small><p>{p.about}</p>
@@ -106,15 +146,17 @@ export default function Site() {
         <p className="center">All rates are in INR (₹). GST applicable on final invoice.</p>
       </section>
 
-      <Extras />
+      <Extras about={about} whyUs={whyUs} testimonials={testimonials} faqs={faqs} />
 
       <section id="contact" className="white two">
         <div><small>TALK TO OUR SOFTWARE ADVISORS</small><h2>Ready to Deploy Software for Your Business?</h2><p>Need a demo, custom module pricing or a multi-branch quote?</p>
-          <p><b>Phone & WhatsApp</b><br />{phone}</p><p><b>Sales Email</b><br />{email}</p><p><b>Offices</b><br />{office}</p><p><b>Support Hours</b><br />Mon – Sat, 9:30 AM – 7:00 PM IST</p></div>
+          <p><b>Phone & WhatsApp</b><br />{phone}</p><p><b>Sales Email</b><br />{email}</p><p><b>Offices</b><br />{office}</p><p><b>Support Hours</b><br />{s.hours || 'Mon – Sat, 9:30 AM – 7:00 PM IST'}</p></div>
         <div className="box"><h3>Quick Product Enquiry</h3><Enquiry {...form} /></div>
       </section>
 
-      <footer>{brand}<span>© 2026 Jyothiswara Tech</span></footer>
+      <footer>{brand}<span>{[['privacy', 'Privacy Policy'], ['terms', 'Terms']].map(([key, title]) => s[key] &&
+        <button key={key} className="pill" onClick={() => setPage([title, s[key]])}>{title}</button>)} © 2026 Jyothiswara Tech</span></footer>
+      {page && <Modal close={() => setPage(null)}><h2>{page[0]}</h2><p style={{ whiteSpace: 'pre-wrap' }}>{page[1]}</p></Modal>}
       <a className="float" href={'https://wa.me/' + whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={18} />WhatsApp Sales</a>
 
       {popup?.type === 'enquiry' && <Modal close={close}><h2>Software Enquiry & Best Quote</h2><Enquiry {...form} product={popup.product} message={popup.message} done={close} /></Modal>}

@@ -1,8 +1,7 @@
 import { CircleCheck, Quote } from 'lucide-react'
-import { about, whyUs, testimonials, faqs } from './content.js'
 import './extras.css'
 
-export default function Extras() {
+export default function Extras({ about, whyUs, testimonials, faqs }) {
   return (
     <>
       {whyUs.length > 0 && <section id="why" className="white">
