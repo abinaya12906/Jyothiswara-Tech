@@ -60,6 +60,8 @@ app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvid
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDb>();
+    db.Database.Migrate();
+    if (!db.Products.Any())
     if (!db.Products.Any())
     {
         db.Products.AddRange(
