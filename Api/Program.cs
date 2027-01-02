@@ -21,6 +21,7 @@ builder.Services.AddRateLimiter(o =>
     o.AddFixedWindowLimiter("login", l => { l.PermitLimit = 5; l.Window = TimeSpan.FromMinutes(1); });
     o.AddFixedWindowLimiter("enquiry", l => { l.PermitLimit = 10; l.Window = TimeSpan.FromMinutes(1); });
 });
+builder.Services.AddOpenApi();
 var app = builder.Build();
 app.UseAuthentication();
 app.UseRateLimiter();
@@ -304,7 +305,9 @@ app.MapDelete("/api/v1/admin/users/{id}", async (int id, AppDb db) =>
 
 app.MapGet("/api/v1/admin/audit", async (AppDb db) =>
     await db.AuditLogs.OrderByDescending(a => a.Id).Take(100).ToListAsync());
-
+if (app.Environment.IsDevelopment()) app.MapOpenApi();
+app.MapGet("/health", async (AppDb db) =>
+    await db.Database.CanConnectAsync() ? Results.Ok("OK") : Results.StatusCode(503));
 app.Run();
 
 record LoginRequest(string? Username, string? Password);
